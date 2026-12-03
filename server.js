@@ -35,16 +35,16 @@ let db = fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE)) : {
 
     // --- TANDOORI BREADS (12 to 15) ---
     { id: 12, name: 'Butter Garlic Naan', price: 65, cat: 'Breads', stock: true, img: '/images/butter-garlic-naan.jpg' },
-    { id: 13, name: 'Plain Tandoori Butter Roti', price: 30, cat: 'Breads', stock: true, img: '/images/Plain-tandoori-butter-roti.jpg' },
-    { id: 14, name: 'Lachha Paratha', price: 55, cat: 'Breads', stock: true, img: '/images/Lachha-paratha.jpg' },
-    { id: 15, name: 'Amritsari Aloo Kulcha', price: 85, cat: 'Breads', stock: true, img: '/images/Amritsari-aloo-kulcha.jpg' },
+    { id: 13, name: 'Plain Tandoori Butter Roti', price: 30, cat: 'Breads', stock: true, img: '/images/plain-tandoori-butter-roti.jpg' },
+    { id: 14, name: 'Lachha Paratha', price: 55, cat: 'Breads', stock: true, img: '/images/lachha-paratha.jpg' },
+    { id: 15, name: 'Amritsari Aloo Kulcha', price: 85, cat: 'Breads', stock: true, img: '/images/amritsari-aloo-kulcha.jpg' },
 
     // --- DRINKS & DESSERTS (16 to 20) ---
-    { id: 16, name: 'Kulhad Masala Chai', price: 40, cat: 'Drinks', stock: true, img: '/images/Kulhad-masala-chai.jpg' },
-    { id: 17, name: 'Punjabi Sweet Lassi', price: 90, cat: 'Drinks', stock: true, img: '/images/Punjabi-sweet-lassi.jpg' },
-    { id: 18, name: 'Fresh Mint Mojito', price: 110, cat: 'Drinks', stock: true, img: '/images/Fresh-mint-mojito.jpg' },
-    { id: 19, name: 'Hot Gulab Jamun (2 Pcs)', price: 80, cat: 'Dessert', stock: true, img: '/images/Hot-gulab-jamun.jpg' },
-    { id: 20, name: 'Shahi Rasmalai (2 Pcs)', price: 120, cat: 'Dessert', stock: true, img: '/images/Shahi-rasmalai.jpg' }
+    { id: 16, name: 'Kulhad Masala Chai', price: 40, cat: 'Drinks', stock: true, img: '/images/kulhad-masala-chai.jpg' },
+    { id: 17, name: 'Punjabi Sweet Lassi', price: 90, cat: 'Drinks', stock: true, img: '/images/punjabi-sweet-lassi.jpg' },
+    { id: 18, name: 'Fresh Mint Mojito', price: 110, cat: 'Drinks', stock: true, img: '/images/fresh-mint-mojito.jpg' },
+    { id: 19, name: 'Hot Gulab Jamun (2 Pcs)', price: 80, cat: 'Dessert', stock: true, img: '/images/hot-gulab-jamun.jpg' },
+    { id: 20, name: 'Shahi Rasmalai (2 Pcs)', price: 120, cat: 'Dessert', stock: true, img: '/images/shahi-rasmalai.jpg' }
   ],
   orders: [], reviews: [], seq: 100
 };
