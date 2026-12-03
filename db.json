@@ -1,0 +1,167 @@
+{
+ "menu": [
+  {
+   "id": 1,
+   "name": "Tandoori Paneer Tikka",
+   "price": 240,
+   "cat": "Starters",
+   "stock": true,
+   "img": "/images/Paneer-tikka.jpg"
+  },
+  {
+   "id": 2,
+   "name": "Crispy Veg Spring Rolls",
+   "price": 180,
+   "cat": "Starters",
+   "stock": true,
+   "img": "/images/Spring-Roll-Recipe.jpg"
+  },
+  {
+   "id": 3,
+   "name": "Hara Bhara Kabab (6 Pcs)",
+   "price": 190,
+   "cat": "Starters",
+   "stock": true,
+   "img": "/images/hara-bhara-kabab.jpg"
+  },
+  {
+   "id": 4,
+   "name": "Chilli Paneer Dry",
+   "price": 230,
+   "cat": "Starters",
+   "stock": true,
+   "img": "/images/veg-chilli-paneer.jpg"
+  },
+  {
+   "id": 5,
+   "name": "Shahi Paneer Butter Masala",
+   "price": 260,
+   "cat": "Main",
+   "stock": true,
+   "img": "/images/shahi-paneer-masala.jpg"
+  },
+  {
+   "id": 6,
+   "name": "Punjabi Dal Makhani",
+   "price": 220,
+   "cat": "Main",
+   "stock": true,
+   "img": "/images/Punjabi-dal-makhani.jpg"
+  },
+  {
+   "id": 7,
+   "name": "Kadai Paneer Special",
+   "price": 250,
+   "cat": "Main",
+   "stock": true,
+   "img": "/images/Kadai-paneer-special.jpg"
+  },
+  {
+   "id": 8,
+   "name": "Malai Kofta Curry",
+   "price": 270,
+   "cat": "Main",
+   "stock": true,
+   "img": "/images/Malai-koFTA-Curry.jpg"
+  },
+  {
+   "id": 9,
+   "name": "Mix Veg Handi",
+   "price": 210,
+   "cat": "Main",
+   "stock": true,
+   "img": "/images/Mix-veg-handi.jpg"
+  },
+  {
+   "id": 10,
+   "name": "Chana Masala Pindi",
+   "price": 190,
+   "cat": "Main",
+   "stock": true,
+   "img": "/images/Chana-masala-pindi.jpg"
+  },
+  {
+   "id": 11,
+   "name": "Subz Dum Handi Biryani",
+   "price": 280,
+   "cat": "Main",
+   "stock": true,
+   "img": "/images/handi-biryani.jpg"
+  },
+  {
+   "id": 12,
+   "name": "Butter Garlic Naan",
+   "price": 65,
+   "cat": "Breads",
+   "stock": true,
+   "img": "/images/Butter-garlic-naan.jpg"
+  },
+  {
+   "id": 13,
+   "name": "Plain Tandoori Butter Roti",
+   "price": 30,
+   "cat": "Breads",
+   "stock": true,
+   "img": "/images/Plain-tandoori-butter-roti.jpg"
+  },
+  {
+   "id": 14,
+   "name": "Lachha Paratha",
+   "price": 55,
+   "cat": "Breads",
+   "stock": true,
+   "img": "/images/Lachha-paratha.jpg"
+  },
+  {
+   "id": 15,
+   "name": "Amritsari Aloo Kulcha",
+   "price": 85,
+   "cat": "Breads",
+   "stock": true,
+   "img": "/images/Amritsari-aloo-kulcha.jpg"
+  },
+  {
+   "id": 16,
+   "name": "Kulhad Masala Chai",
+   "price": 40,
+   "cat": "Drinks",
+   "stock": true,
+   "img": "/images/Kulhad-masala-chai.jpg"
+  },
+  {
+   "id": 17,
+   "name": "Punjabi Sweet Lassi",
+   "price": 90,
+   "cat": "Drinks",
+   "stock": true,
+   "img": "/images/Punjabi-sweet-lassi.jpg"
+  },
+  {
+   "id": 18,
+   "name": "Fresh Mint Mojito",
+   "price": 110,
+   "cat": "Drinks",
+   "stock": true,
+   "img": "/images/Fresh-mint-mojito.jpg"
+  },
+  {
+   "id": 19,
+   "name": "Hot Gulab Jamun (2 Pcs)",
+   "price": 80,
+   "cat": "Dessert",
+   "stock": true,
+   "img": "/images/Hot-gulab-jamun.jpg"
+  },
+  {
+   "id": 20,
+   "name": "Shahi Rasmalai (2 Pcs)",
+   "price": 120,
+   "cat": "Dessert",
+   "stock": true,
+   "img": "/images/Shahi-rasmalai.jpg"
+  }
+ ],
+ "orders": [],
+ "reviews": [],
+ "seq": 100
+}

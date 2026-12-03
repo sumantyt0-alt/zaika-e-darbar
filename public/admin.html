@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Panel | Zaika-e-Darbar</title>
+  <link rel="stylesheet" href="/spatial.css">
+</head>
+<body>
+
+  <header>
+    <a href="/index.html" class="logo">Zaika-e-<span>Darbar</span> <small style="font-size:0.85rem; color:var(--text-muted);">Admin</small></a>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="/kitchen.html" class="btn sm" style="background:var(--accent-orange);">👨‍🍳 Kitchen</a>
+      <a href="/counter.html" class="btn sm" style="background:var(--fresh-green);">🔔 Counter Bell</a>
+      <a href="/qr.html" class="btn sm">🖨️ Table QRs</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Today's Sales & Orders Stats -->
+    <div class="menu-grid" style="margin-bottom: 30px;">
+      <div class="glass pad tilt">
+        <p class="muted">Aaj ke Total Orders</p>
+        <h2 id="statOrders" style="color:var(--primary-red); font-size:2.2rem;">0</h2>
+      </div>
+      <div class="glass pad tilt">
+        <p class="muted">Aaj ki Total Kamai (Sales)</p>
+        <h2 id="statSales" style="color:var(--fresh-green); font-size:2.2rem;">₹0</h2>
+      </div>
+    </div>
+
+    <!-- Add New Dish Form -->
+    <div class="glass pad" style="margin-bottom: 30px;">
+      <h3 style="color:var(--primary-red); margin-bottom:14px;">➕ Naya Khana (Dish) Add Karein</h3>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <input type="text" id="dishName" placeholder="Dish ka Naam (e.g. Shahi Paneer)" style="flex:2; min-width:180px; padding:10px; border-radius:8px; border:1px solid #CCC;">
+        <input type="number" id="dishPrice" placeholder="Price (₹)" style="flex:1; min-width:100px; padding:10px; border-radius:8px; border:1px solid #CCC;">
+        <select id="dishCat" style="flex:1; min-width:130px; padding:10px; border-radius:8px; border:1px solid #CCC;">
+          <option value="Starters">Starters</option>
+          <option value="Main">Main Course</option>
+          <option value="Breads">Tandoori Breads</option>
+          <option value="Drinks">Drinks</option>
+          <option value="Dessert">Dessert</option>
+        </select>
+        <input type="text" id="dishImg" placeholder="Image Path (e.g. /images/paneer.jpg)" style="flex:2; min-width:200px; padding:10px; border-radius:8px; border:1px solid #CCC;">
+        <button class="btn" onclick="addDish()">Add Dish</button>
+      </div>
+    </div>
+
+    <!-- Manage Existing Menu Items -->
+    <div class="glass pad">
+      <h3 style="color:var(--primary-red); margin-bottom:15px;">📋 Menu List & Stock Control</h3>
+      <div id="menuList"></div>
+    </div>
+  </div>
+
+  <script src="/spatial.js"></script>
+  <script>
+    const pass = localStorage.admin || (localStorage.admin = prompt('Admin password daalein (default: admin123):'));
+    const HEADERS = { 'x-admin': pass, 'Content-Type': 'application/json' };
+
+    // 1. Aaj ke Stats Load Karein (/api/stats)
+    async function loadStats() {
+      const res = await fetch('/api/stats', { headers: HEADERS });
+      if (res.status === 401) {
+        localStorage.removeItem('admin');
+        alert('Galat Password! Page refresh karke sahi password daalein.');
+        return;
+      }
+      const data = await res.json();
+      document.getElementById('statOrders').textContent = data.orders;
+      document.getElementById('statSales').textContent = '₹' + data.sales;
+    }
+
+    // 2. Menu Items Load Karein (/api/menu)
+    async function loadMenu() {
+      const res = await fetch('/api/menu');
+      const items = await res.json();
+      const list = document.getElementById('menuList');
+
+      list.innerHTML = items.map(item => `
+        <div class="row" style="justify-content:space-between; padding:12px 0; border-bottom:1px dashed #EADFD5; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong>${item.name}</strong> <span class="tag">${item.cat || 'General'}</span>
+            <div class="muted">Price: ₹${item.price} • Image: ${item.img || 'Auto'}</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn sm" style="background:${item.stock ? 'var(--fresh-green)' : '#757575'};"
+                    onclick="toggleStock(${item.id}, ${!item.stock})">
+              ${item.stock ? '✔ In Stock' : '✖ Out of Stock'}
+            </button>
+            <button class="btn sm" style="background:#D32F2F;" onclick="deleteDish(${item.id})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 3. Nayi Dish Add Karein (POST /api/menu)
+    async function addDish() {
+      const name = document.getElementById('dishName').value.trim();
+      const price = Number(document.getElementById('dishPrice').value);
+      const cat = document.getElementById('dishCat').value;
+      const img = document.getElementById('dishImg').value.trim();
+
+      if (!name || !price) return alert('Dish ka naam aur price zaroor daalein!');
+
+      const res = await fetch('/api/menu', {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({ name, price, cat, img })
+      });
+
+      if (res.ok) {
+        document.getElementById('dishName').value = '';
+        document.getElementById('dishPrice').value = '';
+        document.getElementById('dishImg').value = '';
+        loadMenu();
+      }
+    }
+
+    // 4. Stock On/Off Karein (PATCH /api/menu/:id)
+    async function toggleStock(id, stock) {
+      await fetch('/api/menu/' + id, {
+        method: 'PATCH',
+        headers: HEADERS,
+        body: JSON.stringify({ stock })
+      });
+      loadMenu();
+    }
+
+    // 5. Dish Delete Karein (DELETE /api/menu/:id)
+    async function deleteDish(id) {
+      if (!confirm('Kya aap is dish ko menu se hatana chahte hain?')) return;
+      await fetch('/api/menu/' + id, { method: 'DELETE', headers: HEADERS });
+      loadMenu();
+    }
+
+    loadStats();
+    loadMenu();
+  </script>
+</body>
+</html>

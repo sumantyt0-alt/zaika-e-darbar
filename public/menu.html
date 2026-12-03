@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Digital Menu (20 Specials) | Zaika-e-Darbar</title>
+  <link rel="stylesheet" href="/spatial.css">
+  <style>
+    .cat-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+    }
+    .cat-btn {
+      padding: 8px 18px;
+      border-radius: 25px;
+      border: 1.5px solid var(--accent-orange);
+      background: #FFF;
+      color: var(--accent-orange);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.active {
+      background: var(--accent-orange);
+      color: #FFF;
+    }
+  </style>
+</head>
+<body style="padding-bottom: 95px;">
+
+  <header>
+    <a href="/index.html" class="logo">← Zaika-e-<span>Darbar</span></a>
+    <select id="orderMode" style="padding: 8px 14px; border-radius: 8px; border: 2px solid var(--accent-orange); font-weight: 600; background: #FFF;">
+      <option value="dinein">🍽️ Dine-In (Table)</option>
+      <option value="delivery">🛵 Online Delivery</option>
+      <option value="takeaway">🛍️ Offline Takeaway</option>
+    </select>
+  </header>
+
+  <div class="container">
+    <!-- Customer / Table Info & Counter Waiter Call -->
+    <div class="glass pad" style="margin-bottom: 24px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
+      <input type="text" id="custInput" placeholder="Table Number (e.g. 4)" style="flex: 2; min-width: 200px; padding: 10px 14px; border-radius: 8px; border: 1px solid #CCC; font-weight: 600;">
+      <select id="payMode" style="flex: 1; min-width: 140px; padding: 10px 14px; border-radius: 8px; border: 1px solid #CCC;">
+        <option value="UPI">💳 UPI / Online</option>
+        <option value="cash">💵 Cash</option>
+      </select>
+      <button class="btn" onclick="callWaiter()" id="waiterBtn" style="background: var(--accent-orange);">🔔 Call Waiter</button>
+    </div>
+
+    <!-- Category Filter Buttons -->
+    <div class="cat-bar" id="catBar">
+      <button class="cat-btn active" onclick="filterCat('All', this)">All (20)</button>
+      <button class="cat-btn" onclick="filterCat('Starters', this)">🍢 Starters</button>
+      <button class="cat-btn" onclick="filterCat('Main', this)">🍛 Main Course</button>
+      <button class="cat-btn" onclick="filterCat('Breads', this)">🫓 Tandoori Breads</button>
+      <button class="cat-btn" onclick="filterCat('Drinks', this)">🥤 Drinks</button>
+      <button class="cat-btn" onclick="filterCat('Dessert', this)">🍮 Dessert</button>
+    </div>
+
+    <!-- 20 Items Menu Grid -->
+    <div class="menu-grid" id="menuGrid">
+      <p class="muted">Menu load ho raha hai...</p>
+    </div>
+  </div>
+
+  <!-- Floating Cart Bar -->
+  <div class="floating-cart" id="cartBar" style="display: none;">
+    <div>
+      <strong id="cartCount">0 Items</strong> • <span id="cartTotal">₹0</span>
+    </div>
+    <button onclick="submitOrder()" style="background: #FFF; color: var(--primary-red); border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">
+      Send to Kitchen →
+    </button>
+  </div>
+
+  <script src="/spatial.js"></script>
+  <script>
+    let allItems = [];
+    let cart = {};
+    const modeSelect = document.getElementById('orderMode');
+    const custInput = document.getElementById('custInput');
+    const waiterBtn = document.getElementById('waiterBtn');
+
+    // URL se Table (/t/4) ya Mode (?mode=delivery) detect karein
+    const pathMatch = window.location.pathname.match(/^\/t\/([^/]+)/);
+    const params = new URLSearchParams(window.location.search);
+
+    if (pathMatch) {
+      modeSelect.value = 'dinein';
+      custInput.value = decodeURIComponent(pathMatch[1]);
+      custInput.readOnly = true;
+    } else if (params.get('mode')) {
+      modeSelect.value = params.get('mode');
+    }
+
+    function syncUI() {
+      const m = modeSelect.value;
+      if (m === 'delivery') {
+        custInput.readOnly = false;
+        custInput.placeholder = 'Naam, Phone aur Delivery Address';
+        waiterBtn.style.display = 'none';
+      } else if (m === 'takeaway') {
+        custInput.readOnly = false;
+        custInput.placeholder = 'Naam aur Mobile (Offline Pickup)';
+        waiterBtn.style.display = 'none';
+      } else {
+        custInput.placeholder = 'Table Number (e.g. 4)';
+        waiterBtn.style.display = 'inline-block';
+      }
+    }
+    modeSelect.addEventListener('change', syncUI);
+    syncUI();
+
+    async function loadMenu() {
+      const res = await fetch('/api/menu');
+      allItems = await res.json();
+      renderMenu(allItems);
+    }
+
+    function filterCat(cat, btn) {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filtered = cat === 'All' ? allItems : allItems.filter(i => i.cat === cat);
+      renderMenu(filtered);
+    }
+
+    function renderMenu(items) {
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = items.filter(i => i.stock).map(item => `
+        <div class="glass tilt">
+          <img src="${item.img}" alt="${item.name}" class="food-img">
+          <div class="food-info">
+            <span class="badge-veg">🟢 ${item.cat}</span>
+            <h3 class="food-title">${item.name}</h3>
+            <p class="food-desc">Taaza masalon se bana shuddh aur garma-garam swad.</p>
+            <div class="food-footer">
+              <span class="price">₹${item.price}</span>
+              <button class="btn" onclick="addItem(${item.id}, '${item.name.replace(/'/g, "\\'")}', ${item.price})">+ Add</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    loadMenu();
+
+    function addItem(id, name, price) {
+      if (!cart[id]) cart[id] = { id, name, qty: 0, price };
+      cart[id].qty += 1;
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = Object.values(cart);
+      const totalQty = list.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = list.reduce((s, i) => s + i.qty * i.price, 0);
+      document.getElementById('cartBar').style.display = totalQty ? 'flex' : 'none';
+      document.getElementById('cartCount').textContent = totalQty + ' Items';
+      document.getElementById('cartTotal').textContent = '₹' + totalAmt;
+    }
+
+    async function submitOrder() {
+      const info = custInput.value.trim();
+      if (!info) return alert('Kripya Table Number ya apna Address daalein!');
+
+      const prefix = modeSelect.value === 'delivery' ? 'DELIVERY - ' :
+                     modeSelect.value === 'takeaway' ? 'TAKEAWAY - ' : '';
+
+      const payload = {
+        table: prefix + info,
+        items: Object.values(cart).map(i => ({ id: i.id, qty: i.qty })),
+        payMode: document.getElementById('payMode').value
+      };
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        alert(`✅ Order #${data.id} Kitchen mein bhej diya gaya hai! (ETA: ${data.eta} mins)`);
+        cart = {};
+        renderCart();
+      } else {
+        alert('Error: ' + (data.error || 'Order nahi ho paya'));
+      }
+    }
+
+    async function callWaiter() {
+      const table = custInput.value.trim();
+      if (!table) return alert('Pehle apna Table Number daalein!');
+
+      await fetch('/api/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table, type: 'Waiter Call' })
+      });
+      alert(`🔔 Table #${table} ke liye Counter par bell baja di gayi hai!`);
+    }
+  </script>
+</body>
+</html>

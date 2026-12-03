@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Counter Waiter Alert | Zaika-e-Darbar</title>
+  <link rel="stylesheet" href="/spatial.css">
+  <style>
+    .ring-card {
+      background: #FFF3E0;
+      border: 3px solid var(--primary-red);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: pulse 1s infinite alternate;
+    }
+    @keyframes pulse {
+      from { box-shadow: 0 0 10px rgba(183, 28, 28, 0.3); }
+      to   { box-shadow: 0 0 28px rgba(183, 28, 28, 0.85); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" style="max-width: 800px;">
+    <div class="glass top">
+      <h2>🔔 Counter Waiter Bell</h2>
+      <button class="btn" id="soundBtn" onclick="enableSound()" style="background: var(--fresh-green);">🔊 Activate Bell Sound</button>
+    </div>
+
+    <p class="muted" style="margin-bottom: 20px;">
+      * Ek baar <b>Activate Bell Sound</b> par click karein taaki browser bell bajne de.
+    </p>
+
+    <div id="alertList"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let audioCtx = null;
+
+    function enableSound() {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      playBell();
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = '✅ Sound Active';
+      btn.style.background = 'var(--accent-orange)';
+    }
+
+    // Counter par tej double-ring bell bajane ke liye
+    function playBell() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.3].forEach((delay) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.6, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + delay + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + 0.25);
+      });
+    }
+
+    // Jab table se waiter call aaye
+    socket.on('call', (data) => {
+      playBell();
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const card = document.createElement('div');
+      card.className = 'ring-card';
+      card.innerHTML = `
+        <div>
+          <span class="tag new">WAITER CALL • ${time}</span>
+          <h2 style="color:var(--primary-red); font-size:1.8rem; margin-top:6px;">Table #${data.table}</h2>
+          <p style="font-weight:500;">Customer waiter ko bula raha hai</p>
+        </div>
+        <button class="btn" onclick="this.parentElement.remove()">✔ Attended</button>
+      `;
+      document.getElementById('alertList').prepend(card);
+    });
+  </script>
+</body>
+</html>

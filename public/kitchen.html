@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kitchen</title>
+  <link rel="stylesheet" href="/spatial.css">
+</head>
+<body>
+
+  <div class="wrap" style="max-width:1300px">
+    <div class="glass top">
+      <h2>👨‍🍳 Kitchen Display</h2>
+      <span class="tag" id="n">0 live</span>
+    </div>
+
+    <div id="calls"></div>   <!-- waiter / wifi calls yahan aate hain -->
+
+    <!-- Teen columns: New -> Preparing -> Ready -->
+    <div class="cols">
+      <div><h3>New</h3>       <div id="c-new"></div></div>
+      <div><h3>Preparing</h3> <div id="c-preparing"></div></div>
+      <div><h3>Ready</h3>     <div id="c-ready"></div></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/spatial.js"></script>
+  <script>
+    // Admin password ek baar poochta hai aur browser mein yaad rakhta hai
+    const pass = localStorage.admin || (localStorage.admin = prompt('Admin password'));
+    const HEADERS = { 'x-admin': pass, 'Content-Type': 'application/json' };
+    const socket = io();
+    let lastNewCount = 0;   // beep sirf naye order par bajane ke liye
+
+    // Order ka status badlo
+    const setStatus = (id, status) =>
+      fetch('/api/orders/' + id, {
+        method: 'PATCH',
+        headers: HEADERS,
+        body: JSON.stringify({ status }),
+      });
+
+    // Har status ke baad ka agla status aur button ka text
+    const NEXT = {
+      new:       ['preparing', '▶ Start'],
+      preparing: ['ready',     '✔ Ready'],
+      ready:     ['served',    '🍽 Served'],
+    };
+
+    // ---------- Orders aate hi screen update ----------
+    socket.on('orders', (orders) => {
+      // Served orders screen se hata do
+      orders = orders.filter((o) => o.status !== 'served');
+      document.getElementById('n').textContent = orders.length + ' live';
+
+      // Teeno columns bharo
+      ['new', 'preparing', 'ready'].forEach((status) => {
+        document.getElementById('c-' + status).innerHTML = orders
+          .filter((o) => o.status === status)
+          .map((o) => `
+            <div class="glass tilt pad" style="margin-bottom:12px">
+              <div class="row" style="justify-content:space-between">
+                <b>#${o.id} • Table ${o.table}</b>
+                <span class="tag ${status}">${o.payMode}</span>
+              </div>
+              <div style="margin:10px 0">
+                ${o.items.map((i) => `${i.qty}× ${i.name}`).join('<br>')}
+              </div>
+              <button class="btn p sm"
+                      onclick="setStatus(${o.id}, '${NEXT[status][0]}')">
+                ${NEXT[status][1]}
+              </button>
+            </div>
+          `).join('');
+      });
+
+      // Naya order aaya to beep bajao
+      const newCount = orders.filter((o) => o.status === 'new').length;
+      if (newCount > lastNewCount) {
+        try {
+          const audio = new AudioContext();
+          const osc = audio.createOscillator();
+          osc.connect(audio.destination);
+          osc.frequency.value = 880;
+          osc.start();
+          osc.stop(audio.currentTime + 0.25);
+        } catch (e) { /* browser ne sound block kiya to ignore */ }
+      }
+      lastNewCount = newCount;
+    });
+
+    // ---------- Waiter / WiFi call ----------
+    socket.on('call', (c) => {
+      const div = document.createElement('div');
+      div.className = 'glass toast tilt';
+      div.style.cursor = 'pointer';
+      div.innerHTML =
+        `🔔 <b>Table ${c.table}</b> — ${c.type} ` +
+        `<span class="muted">(tap to dismiss)</span>`;
+      div.onclick = () => div.remove();
+      document.getElementById('calls').prepend(div);
+    });
+  </script>
+</body>
+</html>
